@@ -9,7 +9,9 @@ from transformers import AutoModel, AutoImageProcessor, GenerationConfig, AutoPr
 from transformers.feature_extraction_utils import BatchFeature
 from transformers.generation import LogitsProcessorList, PrefixConstrainedLogitsProcessor, UnbatchedClassifierFreeGuidanceLogitsProcessor
 import sys
-sys.path.append("/data/user/wsong890/user68/project/UniVLA/reference/Emu3")
+from pathlib import Path
+_REPO_ROOT = Path(__file__).resolve().parents[4]
+sys.path.append(str(_REPO_ROOT / "reference" / "Emu3"))
 from emu3.mllm import Emu3Tokenizer, Emu3ForCausalLM, Emu3Processor
 from emu3.mllm import Emu3MoE
 from transformers import LogitsProcessor
@@ -48,7 +50,7 @@ class EmuVLAModel:
         vq_hub,
         vision_hub,
         device,
-        fast_path="/data/user/wsong890/user68/project/UniVLA/pretrain/fast",
+        fast_path=str(_REPO_ROOT / "pretrain" / "fast"),
     ):
 
         self.emu_hub = emu_hub
@@ -154,7 +156,6 @@ class EmuVLAModel:
         self.processor = Emu3Processor(self.image_processor, self.image_tokenizer, self.tokenizer)
 
         # fast tokenization
-        # fast_path = "/data/user/wsong890/user68/project/UniVLA/pretrain/fast"
         self.action_tokenizer = AutoProcessor.from_pretrained(self.fast_path, trust_remote_code=True)
 
         self.rgb_list = []
@@ -1148,7 +1149,7 @@ class EmuVLAModel:
 
 
 class EmuVLAModel_i_ia_dis(EmuVLAModel):
-    def __init__(self,emu_hub,vq_hub,vision_hub,device,window_size=1,fast_path="/data/user/wsong890/user68/project/UniVLA/pretrain/fast",**kwargs):
+    def __init__(self,emu_hub,vq_hub,vision_hub,device,window_size=1,fast_path=str(_REPO_ROOT / "pretrain" / "fast"),**kwargs):
         super().__init__(emu_hub,vq_hub,vision_hub,device,fast_path)
         self.window_size=window_size
         
@@ -1822,7 +1823,7 @@ def make_mask(input_ids, mask_token_id,mask_begin=151852,mask_end=151853,new_act
     return mask_inputs
 
 class EmuVLAModel_i_ia_dis_2stage(EmuVLAModel):
-    def __init__(self,emu_hub,vq_hub,vision_hub,device,window_size=1,fast_path="/data/user/wsong890/user68/project/UniVLA/pretrain/fast",**kwargs):
+    def __init__(self,emu_hub,vq_hub,vision_hub,device,window_size=1,fast_path=str(_REPO_ROOT / "pretrain" / "fast"),**kwargs):
         super().__init__(emu_hub,vq_hub,vision_hub,device,fast_path)
         self.window_size=window_size
         

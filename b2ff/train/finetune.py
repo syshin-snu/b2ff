@@ -5,10 +5,9 @@ from b2ff import paths
 import argparse
 import copy
 import json
-import sys
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple
+from typing import Dict, List, Optional, Tuple
 
 import torch
 

@@ -34,7 +34,7 @@ Tested with Python 3.10, torch 2.4.0 (CUDA 12.1), transformers 4.44.0, robosuite
 
 ```bash
 conda create -n b2ff python=3.10 -y && conda activate b2ff
-git clone <this repo> b2ff && cd b2ff
+git clone https://github.com/syshin-snu/b2ff.git && cd b2ff
 pip install -r requirements.txt
 
 # LIBERO: either clone it into reference/LIBERO (the code adds it to sys.path) or pip install it.
@@ -64,10 +64,10 @@ All commands run from the repository root.
 
 Tokenize the LIBERO training demonstrations as in UD-VLA ([`docs/libero.md`](docs/libero.md)): 200x200 static view
 (25x25 VQ tokens) and an **80x80 wrist view (10x10 tokens)**, then build the meta pickle with
-`tools/pickle_gen/pickle_generation_libero.py`.
+`tools/pickle_gen/pickle_generation_libero.py` (point its `gripper_image` entries at the 80x80 wrist codes).
 
 ```bash
-python -m b2ff.train.proxy --meta datasets/processed_data/meta/libero_all_norm.pkl --output_dir outputs/proxy
+python -m b2ff.train.proxy --meta datasets/processed_data/meta/libero_all_wrist80.pkl --output_dir outputs/proxy
 # -> outputs/proxy/best.pt (step/pair projectors), history.json (val/test gap and TCN ranking accuracy)
 ```
 
@@ -112,8 +112,9 @@ python -m b2ff.eval.selector_eval --records_paths outputs/splits/train_paths_tes
 ## Citation
 
 ```bibtex
-@article{b2ff2026,
+@article{shin2026b2ff,
   title   = {Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection},
+  author  = {Shin, Suyeon and Kim, Juwon and Park, Hyeonbin and Kim, Hyunseo and Lee, Hyundo and Kim, Hyung-Sin and Zhang, Byoung-Tak},
   journal = {arXiv preprint arXiv:2606.09258},
   year    = {2026}
 }
@@ -121,4 +122,5 @@ python -m b2ff.eval.selector_eval --records_paths outputs/splits/train_paths_tes
 
 ## License
 
-MIT, following UD-VLA. See [LICENSE](LICENSE).
+MIT, following UD-VLA. See [LICENSE](LICENSE). We thank the authors of [UD-VLA](https://github.com/OpenHelix-Team/UD-VLA),
+[Emu3](https://github.com/baaivision/Emu3), and [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO).

@@ -17,8 +17,6 @@ import json
 import math
 import logging
 import os
-import sys
-import time
 from pathlib import Path
 from typing import Dict, List, Optional, Sequence, Tuple
 
@@ -32,7 +30,6 @@ os.environ.setdefault("PYOPENGL_PLATFORM", "egl")
 os.environ.setdefault("MUJOCO_GL", "egl")
 if "CUDA_VISIBLE_DEVICES" in os.environ and "," not in os.environ["CUDA_VISIBLE_DEVICES"]:
     os.environ.setdefault("EGL_VISIBLE_DEVICES", "0")
-
 
 
 import b2ff.libero.vla_runner as base
@@ -302,7 +299,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
         "--replan_use_oracle_laydown_subgoal",
         action=argparse.BooleanOptionalAction,
         default=False,
-        help="For object_laydown failures, replace replan-generated subgoals with a toy oracle-like fixed subgoal that shows the gripper lowered near the fallen target object.",
+        help="For object_laydown failures, replace replan-generated subgoals with an oracle-like fixed subgoal that shows the gripper lowered near the fallen target object.",
     )
     parser.add_argument("--oracle_laydown_gripper_src_width_frac", type=float, default=0.24)
     parser.add_argument("--oracle_laydown_gripper_src_height_frac", type=float, default=0.18)
@@ -349,25 +346,6 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def parse_args(argv: Optional[Sequence[str]] = None):
     return build_arg_parser().parse_args(argv)
-
-
-def parse_str_list(text: str) -> List[str]:
-    return [x.strip() for x in text.split(",") if x.strip()]
-
-
-def build_output_root(args) -> Path:
-    if args.output_dir:
-        return Path(args.output_dir).expanduser().resolve()
-    stamp = time.strftime("%Y%m%d_%H%M%S")
-    suite_name = str(getattr(args, "task_suite_name", "libero_object") or "libero_object").strip()
-    return Path(__file__).resolve().parents[2] / "outputs" / f"{suite_name}_fixation_recovery_toy_{stamp}"
-
-
-def get_episode_indices(args, total: int) -> List[int]:
-    explicit = base.parse_int_list(args.episode_indices)
-    if explicit is not None:
-        return explicit
-    return list(range(min(int(args.num_episodes), int(total))))
 
 
 def resolve_max_env_steps(task_suite_name: str, requested: int) -> int:
@@ -491,13 +469,6 @@ def parse_optional_int_list(text: str) -> List[int]:
     if not str(text or "").strip():
         return []
     return [int(x.strip()) for x in str(text).split(",") if x.strip()]
-
-
-def validate_modes(args, modes: Sequence[str]) -> None:
-    allowed = {"no_recovery", "replan", "fixation", "clean"}
-    unknown = [mode for mode in modes if mode not in allowed]
-    if unknown:
-        raise ValueError(f"Unsupported modes: {unknown}")
 
 
 def save_failure_before_after_panel(before_rgb: np.ndarray, after_rgb: np.ndarray, out_path: Path, tile_size: int) -> None:
@@ -2507,141 +2478,3 @@ def run_spec(
         write_spec_outputs(spec_dir, rows, episode_summaries, spec_summary)
 
     return build_spec_summary(args, mode=mode, severity=severity, episode_summaries=episode_summaries, spec_dir=spec_dir)
-
-
-def write_root_summary(out_root: Path, spec_summaries: List[Dict[str, object]], args) -> None:
-    (out_root / "suite_summary.json").write_text(json.dumps(spec_summaries, indent=2), encoding="utf-8")
-    with open(out_root / "suite_summary.csv", "w", encoding="utf-8", newline="") as f:
-        writer = csv.DictWriter(
-            f,
-            fieldnames=[
-                "mode",
-                "severity",
-                "failure_type",
-                "recovery_granularity",
-                "task_suite_name",
-                "task_id",
-                "task_name",
-                "num_episodes",
-                "num_successes",
-                "success_rate",
-                "num_failure_triggered",
-                "fixation_constant_rate",
-                "mean_replan_subgoal_generations",
-                "output_dir",
-            ],
-        )
-        writer.writeheader()
-        for row in spec_summaries:
-            writer.writerow(
-                {
-                    "mode": row.get("mode", ""),
-                    "severity": row.get("severity", ""),
-                    "failure_type": row.get("failure_type", ""),
-                    "recovery_granularity": row.get("recovery_granularity", ""),
-                    "task_suite_name": row.get("task_suite_name", ""),
-                    "task_id": row.get("task_id", ""),
-                    "task_name": row.get("task_name", ""),
-                    "num_episodes": row.get("num_episodes", ""),
-                    "num_successes": row.get("num_successes", ""),
-                    "success_rate": row.get("success_rate", ""),
-                    "num_failure_triggered": row.get("num_failure_triggered", ""),
-                    "fixation_constant_rate": row.get("fixation_constant_rate", ""),
-                    "mean_replan_subgoal_generations": row.get("mean_replan_subgoal_generations", ""),
-                    "output_dir": row.get("output_dir", ""),
-                }
-            )
-    (out_root / "run_args.json").write_text(json.dumps(vars(args), indent=2), encoding="utf-8")
-
-
-def main() -> None:
-    args = parse_args()
-    out_root = build_output_root(args)
-    out_root.mkdir(parents=True, exist_ok=True)
-
-    modes = parse_str_list(args.modes)
-    validate_modes(args, modes)
-    severities = parse_str_list(args.severity_levels)
-    if not args.clean_only:
-        if not severities:
-            raise ValueError("severity_levels must contain at least one value.")
-        for severity in severities:
-            if severity not in {"small", "medium"}:
-                raise ValueError(f"Unsupported severity: {severity}")
-
-    repo_root = base.get_repo_root()
-    needs_segmentation_env = bool(args.replan_keep_target_obs) or bool(args.replan_draw_target_bbox_on_obs) or bool(args.replan_use_oracle_laydown_subgoal)
-    if needs_segmentation_env:
-        benchmark, get_libero_path, env_cls = seg_prior.ensure_segmentation_libero_imports(repo_root)
-    else:
-        benchmark, get_libero_path, env_cls = base.ensure_libero_imports(repo_root)
-    benchmark_dict = benchmark.get_benchmark_dict()
-    task_suite = benchmark_dict[args.task_suite_name]()
-    if args.task_id < 0 or args.task_id >= task_suite.n_tasks:
-        raise ValueError(f"task_id out of range: {args.task_id}")
-    task = task_suite.get_task(args.task_id)
-    initial_states = task_suite.get_task_init_states(args.task_id)
-    episode_indices = get_episode_indices(args, total=len(initial_states))
-    if not episode_indices:
-        raise ValueError("No episode indices selected.")
-
-    if needs_segmentation_env:
-        env, task_description = seg_prior.get_segmentation_libero_env(
-            task,
-            args.resolution,
-            get_libero_path,
-            env_cls,
-        )
-    else:
-        env, task_description = base.get_libero_env(task, args.resolution, get_libero_path, env_cls)
-    task_description = str(args.instruction_override).strip() or str(task_description)
-
-    spec_summaries: List[Dict[str, object]] = []
-    specs: List[Tuple[str, str]] = []
-    if args.clean_only:
-        specs.append(("clean", "none"))
-    else:
-        for mode in modes:
-            if mode == "clean":
-                specs.append(("clean", "none"))
-            else:
-                for severity in severities:
-                    specs.append((mode, severity))
-    if bool(args.include_clean_baseline) and ("clean", "none") not in specs:
-        specs.append(("clean", "none"))
-
-    for mode, severity in specs:
-        spec_dir = out_root / f"{mode}_{severity}"
-        spec_dir.mkdir(parents=True, exist_ok=True)
-        spec_args_dict = dict(vars(args))
-        fixation_wrapper_module = str(args.fixation_wrapper_module).strip()
-        if mode == "fixation" and fixation_wrapper_module:
-            spec_args_dict["wrapper_module"] = fixation_wrapper_module
-        if mode == "replan" and str(args.replan_clean_subgoal_dir).strip():
-            spec_args_dict["wrapper_module"] = fixation_wrapper_module or "model_wrapper_emu_fixation"
-        spec_args = argparse.Namespace(**spec_args_dict)
-        model = base.build_model(spec_args, spec_dir / "_bootstrap_pred_subgoals")
-        summary = run_spec(
-            args=spec_args,
-            task=task,
-            task_description=task_description,
-            initial_states=initial_states,
-            episode_indices=episode_indices,
-            mode=mode,
-            severity=severity,
-            env=env,
-            model=model,
-            spec_dir=spec_dir,
-        )
-        spec_summaries.append(summary)
-        del model
-        if torch.cuda.is_available():
-            torch.cuda.empty_cache()
-
-    env.close()
-    write_root_summary(out_root, spec_summaries, args)
-    print((out_root / "suite_summary.json").read_text(encoding="utf-8"))
-
-
-if __name__ == "__main__":
-    main()

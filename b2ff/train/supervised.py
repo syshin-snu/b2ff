@@ -4,10 +4,9 @@ from __future__ import annotations
 from b2ff import paths
 import argparse
 import json
-import sys
 from contextlib import nullcontext
 from pathlib import Path
-from typing import Dict, List, Sequence, Tuple
+from typing import Dict, List, Tuple
 
 import torch
 import torch.nn.functional as F
