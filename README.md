@@ -3,8 +3,8 @@
 </h1>
 <p align="center">
   Suyeon Shin<sup>1</sup>, Juwon Kim<sup>2</sup>, Hyeonbin Park<sup>3</sup>, Hyunseo Kim<sup>1</sup>, Hyundo Lee<sup>1</sup>, Hyung-Sin Kim<sup>1,†</sup>, Byoung-Tak Zhang<sup>1,4,†</sup><br>
-  <sup>1</sup>Seoul National University &nbsp; <sup>2</sup>Yonsei University &nbsp; <sup>3</sup>Soongsil University &nbsp; <sup>4</sup>Tommoro Robotics<br>
-  <sup>†</sup>Corresponding authors
+  <small><sup>1</sup>Seoul National University &nbsp; <sup>2</sup>Yonsei University &nbsp; <sup>3</sup>Soongsil University &nbsp; <sup>4</sup>Tommoro Robotics</small><br>
+  <small><sup>†</sup>Corresponding authors</small>
 </p>
 <h3 align="center">
   Published in CoRL 2026
