@@ -1,126 +1,121 @@
-# Back to the Familiar Future (B2FF)
+<h1 align="center">
+  Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection
+</h1>
+<p align="center">
+  Suyeon Shin<sup>1</sup>, Juwon Kim<sup>2</sup>, Hyeonbin Park<sup>3</sup>, Hyunseo Kim<sup>1</sup>, Hyundo Lee<sup>1</sup>, Hyung-Sin Kim<sup>1,†</sup>, Byoung-Tak Zhang<sup>1,4,†</sup><br>
+  <sup>1</sup>Seoul National University &nbsp; <sup>2</sup>Yonsei University &nbsp; <sup>3</sup>Soongsil University &nbsp; <sup>4</sup>Tommoro Robotics<br>
+  <sup>†</sup>Corresponding authors
+</p>
+<h3 align="center">
+  Published in CoRL 2026
+</h3>
+<p align="center">
+  Code for <a href="https://arxiv.org/abs/2606.09258">Back to the Familiar Future (B2FF)</a>
+</p>
 
-Official code for **Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection** ([arXiv:2606.09258](https://arxiv.org/abs/2606.09258)).
+<br>
 
-B2FF is an inference-time recovery framework for a **frozen** foresight-driven VLA. Before execution it imagines a
-*familiar future bank* of future-image milestones from the clean initial observation. When the robot leaves the
-nominal trajectory, a recoverability-aware selector picks one milestone from a local candidate set, and the frozen VLA
-denoises actions toward that fixed visual goal. The VLA weights are never updated.
+## Abstract
+Vision-language-action (VLA) policies can deviate from nominal trajectories during manipulation, even when tasks remain physically feasible. Recovering from these deviations is challenging, as they push the policy into unfamiliar state spaces where direct re-planning frequently destabilizes action sequences. We propose Back to the Familiar Future (B2FF), a recovery framework for foresight-driven VLAs that leverages future visual conditioning as a recovery interface. Before execution, the VLA generates a milestone bank of familiar future states conditioned on the clean initial observation. At recovery time, a recoverability-aware selector selects a recovery milestone from this bank and enforces it as a fixed visual goal. This enables the VLA to robustly map off-trajectory observations back to a familiar future. On failure-injected LIBERO, under controlled recovery timing aligned with the injected failure, B2FF increases the average success rate of a baseline VLA from 56.3% to 74.0%, demonstrating that pre-imagined milestones can guide recovery without fine-tuning the low-level action generator.
 
-This repository builds on [UD-VLA](https://github.com/OpenHelix-Team/UD-VLA) (MIT). The original UD-VLA README is kept at
-[`docs/UD-VLA.md`](docs/UD-VLA.md). All B2FF code is in [`b2ff/`](b2ff).
+## Architecture
+<p align="center">
+  <img src="figure_overview.png" width="1000">
+</p>
 
-## Code map
+## Installation & Setup
 
-| Paper | Code |
-|---|---|
-| Eq. (1) joint / action-only denoising with a fixed subgoal | `reference/RoboVLMs/eval/libero/model_wrapper_emu_fixation.py`, `b2ff/libero/vla_runner.py` |
-| Sec. 3.1 / App. A.1 familiar future bank (M = 12) | `b2ff/bank.py` |
-| Sec. 3.2 candidate set, Δ = {-1, 0, +1, +2, +4} | `b2ff/bank.py` (`build_candidate_slots`) |
-| Sec. 3.3 / App. C selector (projectors, Perceiver-style encoder, MLP head) | `b2ff/selector/` |
-| App. D.2 stage 1: proxy temporal initialization (TCN + gap loss) | `b2ff/train/proxy.py` |
-| App. D.3 counterfactual label collection | `b2ff/eval/collect_counterfactual.py`, `b2ff/libero/recovery.py` |
-| App. E failure injection (gripper XY, object XY, object laydown) | `b2ff/libero/failure_injection.py`, `b2ff/libero/recovery.py` |
-| App. D.4 stage 2: supervised warm start (BCE + grouped ranking) | `b2ff/train/supervised.py` |
-| App. D.5 stage 3: one-step actor-critic fine-tuning (Huber critics, low-entropy actor, BC) | `b2ff/train/finetune.py`, `b2ff/rl/` |
-| Selection-rule evaluation (B2FF, fixed prev/curr/near, heuristic, oracle) | `b2ff/eval/selector_eval.py` |
+This code builds on [UD-VLA](https://github.com/OpenHelix-Team/UD-VLA). All B2FF code is in `b2ff/`; the original UD-VLA README is kept at `docs/UD-VLA.md`.
 
-The online failure trigger (App. B.2), the real-robot code (App. I), and pretrained selector checkpoints are not
-included in this release.
+1. **Create Python Environment**
+   Tested with Python 3.10, torch 2.4.0 (CUDA 12.1), transformers 4.44.0, robosuite 1.4.1, and mujoco 3.3.7.
+   ```bash
+   conda create -n b2ff python=3.10 -y
+   conda activate b2ff
+   git clone https://github.com/syshin-snu/b2ff.git && cd b2ff
+   pip install -r requirements.txt
+   ```
 
-## Installation
+2. **Install LIBERO**
+   Clone [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO) into `reference/LIBERO` and install it.
+   ```bash
+   git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git reference/LIBERO
+   pip install -e reference/LIBERO
+   export MUJOCO_GL=egl
+   ```
 
-Tested with Python 3.10, torch 2.4.0 (CUDA 12.1), transformers 4.44.0, robosuite 1.4.1, mujoco 3.3.7.
+3. **Download Models**
+   B2FF uses the frozen UD-VLA LIBERO policy and its tokenizers. Download [UD-VLA_LIBERO](https://huggingface.co/chenpyyy/UD-VLA_LIBERO), [WORLD_MODEL_POSTTRAIN](https://huggingface.co/Yuqi1997/UniVLA/tree/main/WORLD_MODEL_POSTTRAIN), and [Emu3-VisionTokenizer](https://huggingface.co/BAAI/Emu3-VisionTokenizer), then place them under `checkpoints/` or point the environment variables at them.
+   ```bash
+   export B2FF_EMU_HUB=checkpoints/UD-VLA_LIBERO
+   export B2FF_VQ_HUB=checkpoints/WORLD_MODEL_POSTTRAIN
+   export B2FF_VISION_HUB=checkpoints/Emu3-VisionTokenizer
+   ```
+   The FAST action tokenizer is included in `pretrain/fast_libero_all_t10_s50`. Outputs are written to `outputs/` by default (`B2FF_OUTPUT_ROOT`).
 
+## Data Preparation
+
+1. **Tokenize LIBERO Demonstrations**: Follow [`docs/libero.md`](docs/libero.md) to extract VQ tokens of the LIBERO training demonstrations (200x200 static view, **80x80 wrist view**) and build the meta pickle with `tools/pickle_gen/pickle_generation_libero.py`. This is used for proxy temporal initialization.
+
+2. **Collect Counterfactual Recovery Labels**: Inject a failure, build the familiar future bank, and roll out the frozen VLA with each candidate milestone clamped as the subgoal. Run once per suite and failure family (`gripper_xy_offset`, `object_xy_shift`, `object_laydown`).
+    ```bash
+    python -m b2ff.eval.collect_counterfactual \
+        --task_suite_name libero_object \
+        --task_ids 0,1,2,3,4,5,6,7,8,9 --episode_indices 0,1,2,3,4,5,6,7,8,9 \
+        --failure_families gripper_xy_offset --num_failures_per_family 1 \
+        --output_dir outputs/cf/object_gripper
+    ```
+
+3. **Split Data**: Collect the recorded recovery groups into train/val/test lists.
+    ```bash
+    python -m b2ff.data.make_splits --collection_roots outputs/cf/* --output_dir outputs/splits
+    ```
+
+## Training
+
+The milestone selector is trained in three stages while the VLA remains frozen. The scripts contain the hyper-parameters used in the paper.
+
+1. **Proxy Temporal Initialization**
+    ```bash
+    python -m b2ff.train.proxy \
+        --meta /path/to/your/libero_meta.pkl \
+        --output_dir outputs/proxy
+    ```
+
+2. **Supervised Warm-Start**
+    ```bash
+    TRAIN=outputs/splits/train_paths_train.txt VAL=outputs/splits/train_paths_val.txt \
+    PROXY=outputs/proxy/best.pt OUT=outputs/selector_sup \
+    bash scripts/b2ff/2_train_supervised.sh
+    ```
+
+3. **Actor-Critic Fine-Tuning**
+    ```bash
+    TRAIN=outputs/splits/train_paths_train.txt VAL=outputs/splits/train_paths_val.txt \
+    INIT=outputs/selector_sup/best.ckpt OUT=outputs/selector_ft \
+    bash scripts/b2ff/3_train_finetune.sh
+    ```
+
+## Evaluation
+
+Evaluate the trained selector on held-out recovery groups. `metrics.json` reports the recovery success rate of B2FF (`learned`) together with the fixed-milestone baselines (`prev_only`, `curr_only`, `near_only`), a heuristic rule, and the candidate oracle.
 ```bash
-conda create -n b2ff python=3.10 -y && conda activate b2ff
-git clone https://github.com/syshin-snu/b2ff.git && cd b2ff
-pip install -r requirements.txt
-
-# LIBERO: either clone it into reference/LIBERO (the code adds it to sys.path) or pip install it.
-git clone https://github.com/Lifelong-Robot-Learning/LIBERO.git reference/LIBERO
-pip install -e reference/LIBERO
-export MUJOCO_GL=egl
-```
-
-### Models
-
-B2FF uses the public UD-VLA LIBERO checkpoint and its tokenizers. Download them and point the environment variables at
-them (or place them under `checkpoints/` with the names below).
-
-| Variable | Default | Source |
-|---|---|---|
-| `B2FF_EMU_HUB` | `checkpoints/UD-VLA_LIBERO` | [chenpyyy/UD-VLA_LIBERO](https://huggingface.co/chenpyyy/UD-VLA_LIBERO) |
-| `B2FF_VQ_HUB` | `checkpoints/WORLD_MODEL_POSTTRAIN` | [Yuqi1997/UniVLA `WORLD_MODEL_POSTTRAIN`](https://huggingface.co/Yuqi1997/UniVLA/tree/main/WORLD_MODEL_POSTTRAIN) |
-| `B2FF_VISION_HUB` | `checkpoints/Emu3-VisionTokenizer` | [BAAI/Emu3-VisionTokenizer](https://huggingface.co/BAAI/Emu3-VisionTokenizer) |
-| `B2FF_FAST_PATH` | `pretrain/fast_libero_all_t10_s50` | included (FAST action tokenizer fitted on LIBERO) |
-| `B2FF_OUTPUT_ROOT` | `outputs/` | default output root |
-
-## Pipeline
-
-All commands run from the repository root.
-
-### 1. Proxy temporal initialization (App. D.2)
-
-Tokenize the LIBERO training demonstrations as in UD-VLA ([`docs/libero.md`](docs/libero.md)): 200x200 static view
-(25x25 VQ tokens) and an **80x80 wrist view (10x10 tokens)**, then build the meta pickle with
-`tools/pickle_gen/pickle_generation_libero.py` (point its `gripper_image` entries at the 80x80 wrist codes).
-
-```bash
-python -m b2ff.train.proxy --meta datasets/processed_data/meta/libero_all_wrist80.pkl --output_dir outputs/proxy
-# -> outputs/proxy/best.pt (step/pair projectors), history.json (val/test gap and TCN ranking accuracy)
-```
-
-### 2. Counterfactual recovery labels (App. D.3, E)
-
-For each injected failure, the frozen VLA builds the bank, then each candidate is clamped as the subgoal and rolled out
-for five decision chunks. Run once per suite / failure family / severity:
-
-```bash
-python -m b2ff.eval.collect_counterfactual \
-  --task_suite_name libero_object --task_ids 0,1,2,3,4,5,6,7,8,9 --episode_indices 0,1,2,3,4,5,6,7,8,9 \
-  --failure_families gripper_xy_offset --num_failures_per_family 1 \
-  --output_dir outputs/cf/object_gripper
-# failure families: gripper_xy_offset, object_xy_shift, object_laydown; see --help for magnitude ranges
-
-python -m b2ff.data.make_splits --collection_roots outputs/cf/* --output_dir outputs/splits
-```
-
-### 3. Selector training (App. D.4, D.5)
-
-The scripts contain the hyper-parameters used for the paper checkpoint; extra flags are forwarded.
-
-```bash
-TRAIN=outputs/splits/train_paths_train.txt VAL=outputs/splits/train_paths_val.txt \
-PROXY=outputs/proxy/best.pt OUT=outputs/selector_sup bash scripts/b2ff/2_train_supervised.sh
-
-TRAIN=outputs/splits/train_paths_train.txt VAL=outputs/splits/train_paths_val.txt \
-INIT=outputs/selector_sup/best.ckpt OUT=outputs/selector_ft bash scripts/b2ff/3_train_finetune.sh
-```
-
-### 4. Evaluation
-
-Scores held-out recovery groups with the learned selector and with the fixed / heuristic rules and the candidate oracle,
-using the recorded candidate-wise rollout outcomes:
-
-```bash
-python -m b2ff.eval.selector_eval --records_paths outputs/splits/train_paths_test.txt \
-  --checkpoint outputs/selector_ft/best.ckpt --output_dir outputs/eval
-# -> metrics.json: success_rate for learned / curr_only / prev_only / near_only / heuristic / oracle
+python -m b2ff.eval.selector_eval \
+    --records_paths outputs/splits/train_paths_test.txt \
+    --checkpoint outputs/selector_ft/best.ckpt \
+    --output_dir outputs/eval
 ```
 
 ## Citation
-
+If you find this work useful, please consider citing our paper:
 ```bibtex
-@article{shin2026b2ff,
-  title   = {Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection},
-  author  = {Shin, Suyeon and Kim, Juwon and Park, Hyeonbin and Kim, Hyunseo and Lee, Hyundo and Kim, Hyung-Sin and Zhang, Byoung-Tak},
-  journal = {arXiv preprint arXiv:2606.09258},
-  year    = {2026}
+@inproceedings{shin2026b2ff,
+  title={Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection},
+  author={Shin, Suyeon and Kim, Juwon and Park, Hyeonbin and Kim, Hyunseo and Lee, Hyundo and Kim, Hyung-Sin and Zhang, Byoung-Tak},
+  booktitle={Conference on Robot Learning (CoRL)},
+  year={2026}
 }
 ```
 
 ## License
-
-MIT, following UD-VLA. See [LICENSE](LICENSE). We thank the authors of [UD-VLA](https://github.com/OpenHelix-Team/UD-VLA),
-[Emu3](https://github.com/baaivision/Emu3), and [LIBERO](https://github.com/Lifelong-Robot-Learning/LIBERO).
+This project is licensed under the MIT License. See the LICENSE file for details.
