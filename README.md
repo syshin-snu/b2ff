@@ -113,7 +113,10 @@ If you find this work useful, please consider citing our paper:
   title={Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection},
   author={Shin, Suyeon and Kim, Juwon and Park, Hyeonbin and Kim, Hyunseo and Lee, Hyundo and Kim, Hyung-Sin and Zhang, Byoung-Tak},
   booktitle={Conference on Robot Learning (CoRL)},
-  year={2026}
+  year={2026},
+  eprint={2606.09258},
+  archivePrefix={arXiv},
+  url={https://arxiv.org/abs/2606.09258}
 }
 ```
 

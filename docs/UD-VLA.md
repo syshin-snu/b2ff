@@ -43,7 +43,7 @@
 ## Overview
 
 This repository is an improved fork of [UniVLA](https://github.com/baaivision/UniVLA). You can set up the environment by following UniVLA’s instructions. Below, we provide a step-by-step guide to using UD-VLA in the CALVIN setting.
-![](overeview.png)
+![](imgs/udvla_overview.png)
 
 ## TODO List<a name="todo"></a>
 
@@ -241,7 +241,7 @@ python tools/evaluation/calvin_score.py
 
 ### Performance on  Real-world.
 Our real-world setup consists of a 6-DoF UR5e robotic arm equipped with a 6-DoF Inspire RH56E2 robotic hand for dexterous manipulation. 
-![](real-world.png)
+![](imgs/udvla_real_world.png)
 
 ## Other Simulation Benchmark Setup
 - [LIBERO](docs/libero.md)
