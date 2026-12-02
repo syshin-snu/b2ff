@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+outputs/
+checkpoints/
+datasets/
+reference/LIBERO
+*.ckpt
+*.pt
+*.safetensors
