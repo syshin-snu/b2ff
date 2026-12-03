@@ -109,7 +109,7 @@ python -m b2ff.eval.selector_eval \
 ## Citation
 If you find this work useful, please consider citing our paper:
 ```bibtex
-@inproceedings{shin2026b2ff,
+@inproceedings{shin2026back,
   title={Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection},
   author={Shin, Suyeon and Kim, Juwon and Park, Hyeonbin and Kim, Hyunseo and Lee, Hyundo and Kim, Hyung-Sin and Zhang, Byoung-Tak},
   booktitle={Conference on Robot Learning (CoRL)},
