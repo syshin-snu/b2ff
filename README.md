@@ -10,7 +10,8 @@
   Published in CoRL 2026
 </h3>
 <p align="center">
-  Code for <a href="https://arxiv.org/abs/2606.09258">Back to the Familiar Future (B2FF)</a>
+  Code for <a href="https://arxiv.org/abs/2606.09258">Back to the Familiar Future (B2FF)</a><br>
+  <a href="https://syshin-snu.github.io/b2ff/">Project Page</a> · <a href="https://arxiv.org/abs/2606.09258">arXiv</a>
 </p>
 
 <br>
