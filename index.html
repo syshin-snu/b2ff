@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+<link rel="canonical" href="https://syshin-snu.github.io/b2ff/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Back to the Familiar Future (B2FF) · CoRL 2026">
+<meta property="og:description" content="Failure recovery for frozen foresight-driven VLA policies by selecting a pre-imagined milestone. 56.3% → 74.0% on failure-injected LIBERO.">
+<meta property="og:url" content="https://syshin-snu.github.io/b2ff/">
+<meta property="og:image" content="https://syshin-snu.github.io/b2ff/static/images/og.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://syshin-snu.github.io/b2ff/static/images/og.jpg">
+<style>html{-webkit-text-size-adjust:100%}body{margin:0}img,video{max-width:100%}[hidden]{display:none!important}</style>
+<title>Back to the Familiar Future</title>
+<meta name="description" content="B2FF: failure recovery for frozen foresight-driven VLA policies by selecting a pre-imagined milestone. CoRL 2026.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one 1040px reading column; the hero is a film strip of the four stages (Imagine, Fail, Select, Recover). */
+:root {
+  --bg: #f6f8fb;
+  --surface: #ffffff;
+  --ink: #142033;
+  --muted: #5a6578;
+  --line: #dde3ec;
+  --accent: #1f62d0;      /* B2FF blue from the paper figures */
+  /* stage colors sampled from the paper's pipeline figure; *-ink = same hue, darker, for small text */
+  --imagine: #45caf0; --imagine-ink: #0a87b0;
+  --fail: #009d00;    --fail-ink: #007d00;
+  --select: #ffaa00;  --select-ink: #b37400;
+  --recover: #ff5743; --recover-ink: #d63a28;
+  --film: #172033;
+  --film-hole: #f6f8fb;
+  --hl: #e6eefc;
+  --code-bg: #eef2f8;
+  --replan: #b5321f;      /* demo slide: re-predict border */
+  --ours: #4fae3b;        /* demo slide: B2FF border */
+  --f-display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --f-body: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0e141e; --surface: #151d2a; --ink: #e6ebf3; --muted: #9aa6b8; --line: #263142;
+    --accent: #6ea1ff; --imagine-ink: #45caf0; --fail-ink: #2fc42f; --select-ink: #ffaa00; --recover-ink: #ff6d5b;
+    --film: #05080d; --film-hole: #0e141e; --hl: #1a2a45; --code-bg: #111926; --replan: #e0573f; --ours: #67c851; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0e141e; --surface: #151d2a; --ink: #e6ebf3; --muted: #9aa6b8; --line: #263142;
+  --accent: #6ea1ff; --imagine-ink: #45caf0; --fail-ink: #2fc42f; --select-ink: #ffaa00; --recover-ink: #ff6d5b;
+  --film: #05080d; --film-hole: #0e141e; --hl: #1a2a45; --code-bg: #111926; --replan: #e0573f; --ours: #67c851; color-scheme: dark;
+}
+
+body { background: var(--bg); color: var(--ink); font: 400 1rem/1.65 var(--f-body); }
+.wrap { max-width: 1040px; margin-inline: auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+a { color: var(--accent); }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; color: var(--ink); }
+h2 { font-size: clamp(1.5rem, 1.2rem + 1.2vw, 2rem); font-weight: 700; letter-spacing: -0.01em; margin: 0; }
+h3 { font-size: 1.1rem; font-weight: 700; margin: 0; }
+p { margin: 0; }
+section { padding-block: clamp(2.5rem, 2rem + 2vw, 4rem); border-top: 1px solid var(--line); }
+.eyebrow { font: 500 0.75rem/1 var(--f-mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.sec-head { display: grid; gap: 0.5rem; margin-bottom: 1.5rem; }
+.prose { max-width: 68ch; display: grid; gap: 1rem; }
+figure { margin: 0; display: grid; gap: 0.75rem; }
+figure img { width: 100%; height: auto; display: block; border-radius: 6px; background: #ffffff; padding: clamp(6px, 1.2vw, 14px); box-sizing: border-box; border: 1px solid var(--line); }
+figcaption { font-size: 0.9rem; color: var(--muted); max-width: 80ch; }
+figcaption b { color: var(--ink); font-weight: 600; }
+
+/* Hero */
+.hero { padding-block: clamp(2.5rem, 2rem + 3vw, 4.5rem) 2rem; text-align: center; }
+.venue { display: inline-flex; align-items: center; gap: 0.5rem; font: 500 0.8rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: 0.45rem 0.9rem; }
+.hero h1 { font-size: clamp(2.1rem, 1.3rem + 3.6vw, 3.9rem); line-height: 1.04; font-weight: 800; letter-spacing: -0.025em; margin: 1.1rem auto 0.6rem; max-width: 17ch; }
+.hero h1 .tag { display: block; font-size: 0.42em; font-weight: 500; letter-spacing: -0.005em; color: var(--muted); margin-top: 0.7rem; line-height: 1.25; }
+.authors { font-size: 1.05rem; display: flex; flex-wrap: wrap; justify-content: center; gap: 0.2rem 1.1rem; margin-top: 1.4rem; }
+.authors sup, .affil sup { font-size: 0.7em; color: var(--muted); }
+.affil { font-size: 0.85rem; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: center; gap: 0.1rem 1rem; margin-top: 0.5rem; }
+.links { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1.6rem; }
+.btn { display: inline-flex; align-items: center; gap: 0.5rem; font: 500 0.95rem/1 var(--f-body); text-decoration: none; color: var(--bg); background: var(--ink); padding: 0.75rem 1.2rem; border-radius: 999px; transition: transform .15s ease, background .15s ease; }
+.btn:hover { background: var(--accent); transform: translateY(-1px); }
+.btn svg { width: 1.05em; height: 1.05em; fill: currentColor; }
+
+/* Film strip: the four stages of B2FF, in order */
+.strip { margin-top: 2.6rem; background: var(--film); border-radius: 8px; padding-block: 18px; position: relative; }
+.strip::before, .strip::after { content: ""; position: absolute; left: 10px; right: 10px; height: 8px; background: repeating-linear-gradient(90deg, var(--film-hole) 0 10px, transparent 10px 22px); border-radius: 2px; opacity: 0.9; }
+.strip::before { top: 5px; } .strip::after { bottom: 5px; }
+.strip { max-width: 640px; margin-inline: auto; }
+.frames { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; padding-inline: 12px; }
+.frame { position: relative; background: var(--surface); border-radius: 4px; padding: 0.7rem 0.4rem; border-bottom: 4px solid var(--c); display: flex; align-items: center; justify-content: center; gap: 0.45rem; }
+.frame:not(:last-child)::after { content: ""; position: absolute; right: -16px; top: 50%; width: 8px; height: 8px; border-top: 2px solid var(--film-hole); border-right: 2px solid var(--film-hole); transform: translateY(-50%) rotate(45deg); }
+.frame .n { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--c); color: #ffffff; font: 600 0.8rem/1 var(--f-mono); flex: none; }
+.frame b { font: 700 clamp(0.85rem, 0.75rem + 0.5vw, 1.05rem)/1.1 var(--f-display); color: var(--ci); }
+
+/* Numbers */
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 2rem; }
+.stat { display: grid; gap: 0.35rem; padding: 1.1rem 1.2rem; border-left: 3px solid var(--accent); }
+.stat .v { font: 700 clamp(1.5rem, 1.2rem + 1vw, 2rem)/1.1 var(--f-display); font-variant-numeric: tabular-nums; }
+.stat .v .from { color: var(--muted); font-weight: 500; }
+.stat .k { font-size: 0.88rem; color: var(--muted); }
+
+/* Method: pipeline walkthrough (stage 1 -> 4) */
+.walk { display: grid; gap: 1.1rem; }
+.stage-fig { background: #ffffff; border: 1px solid var(--line); border-radius: 6px; padding: clamp(6px, 1.2vw, 14px); }
+.stage-canvas { position: relative; overflow: hidden; border-radius: 4px; }
+.stage-canvas img { display: block; width: 100%; height: auto; }
+.spot { position: absolute; border: 3px solid var(--c, var(--imagine)); border-radius: 8px; box-shadow: 0 0 0 9999px rgba(15, 22, 34, 0.45); transition: left .6s cubic-bezier(.4,0,.2,1), top .6s cubic-bezier(.4,0,.2,1), width .6s cubic-bezier(.4,0,.2,1), height .6s cubic-bezier(.4,0,.2,1), border-color .4s ease; pointer-events: none; }
+.spot[data-off] { opacity: 0; }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4rem; }
+.step { position: relative; display: grid; gap: 0.4rem; align-content: start; min-width: 0; text-align: left; font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-top: 4px solid var(--c); border-radius: 6px; padding: 0.9rem 1rem 1.1rem; cursor: pointer; opacity: 0.62; transition: opacity .3s ease, transform .3s ease, box-shadow .3s ease; }
+.step:not(:last-child)::after { content: ""; position: absolute; right: -1.05rem; top: 1.6rem; width: 0.7rem; height: 0.7rem; border-top: 2px solid var(--muted); border-right: 2px solid var(--muted); transform: rotate(45deg); }
+.step[aria-current="step"] { opacity: 1; transform: translateY(-2px); box-shadow: 0 6px 18px -10px rgba(15, 22, 34, 0.45); }
+.step:hover { opacity: 1; }
+.step h3 { display: flex; align-items: baseline; gap: 0.55rem; font-size: 1.02rem; }
+.step h3 i { font: 500 0.72rem/1 var(--f-mono); font-style: normal; letter-spacing: 0.1em; color: var(--ci); text-transform: uppercase; }
+.step p { color: var(--muted); font-size: 0.9rem; }
+.bar { height: 3px; background: var(--line); border-radius: 3px; overflow: hidden; margin-top: 0.3rem; }
+.bar span { display: block; height: 100%; width: 0; background: var(--c); }
+.step[aria-current="step"] .bar span { width: 100%; }
+.walk.playing .step[aria-current="step"] .bar span { width: 0; animation: fill var(--dur, 4.5s) linear forwards; }
+@keyframes fill { to { width: 100%; } }
+.walk-ctl { display: flex; justify-content: flex-end; }
+.walk-ctl button { font: 500 0.8rem/1 var(--f-body); background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.8rem; cursor: pointer; }
+.walk-ctl button:hover { color: var(--accent); border-color: var(--accent); }
+.math { font-family: var(--f-mono); font-size: 0.9em; background: var(--code-bg); padding: 0.05em 0.35em; border-radius: 4px; white-space: nowrap; }
+.train { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; margin-top: 1.8rem; }
+.train div { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 1rem 1.1rem; display: grid; gap: 0.3rem; align-content: start; }
+.train .eyebrow { color: var(--accent); }
+.train p { font-size: 0.9rem; color: var(--muted); }
+
+/* Real-world demos: Re-predict vs B2FF, same failure, played in sync */
+.demo { display: grid; gap: 1rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tab { font: 600 0.9rem/1 var(--f-body); background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.6rem 1rem; cursor: pointer; }
+.tab:hover { color: var(--ink); border-color: var(--ink); }
+.tab[aria-selected="true"] { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+.instr { font: 600 clamp(1.05rem, 0.9rem + 0.7vw, 1.4rem)/1.35 var(--f-display); color: var(--ink); }
+.instr::before { content: "“"; color: var(--muted); } .instr::after { content: "”"; color: var(--muted); }
+.vgrid { display: grid; grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr); gap: 0.6rem 0.8rem; align-items: center; }
+.vgrid .colh { font: 700 1rem/1 var(--f-display); text-align: center; padding-bottom: 0.2rem; }
+.vgrid .colh.rp { color: var(--replan); } .vgrid .colh.ours { color: var(--ours); }
+.vgrid .colh small { display: block; font: 400 0.78rem/1.3 var(--f-body); color: var(--muted); margin-top: 0.25rem; }
+.vgrid .rowh { font: 600 0.9rem/1.2 var(--f-body); color: var(--muted); text-align: right; writing-mode: horizontal-tb; }
+.vbox { position: relative; aspect-ratio: 16 / 9; max-width: 100%; border: 3px solid var(--b); border-radius: 6px; overflow: hidden; background: #000000; }
+.vbox video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.vbox.rp { --b: var(--replan); } .vbox.ours { --b: var(--ours); }
+.demo-ctl { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.6rem; }
+.demo-ctl p { font-size: 0.88rem; color: var(--muted); max-width: 70ch; }
+.demo-ctl button { font: 500 0.8rem/1 var(--f-body); background: transparent; color: var(--muted); border: 1px solid var(--line); border-radius: 999px; padding: 0.4rem 0.8rem; cursor: pointer; }
+.demo-ctl button:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Tables */
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+th, td { padding: 0.55rem 0.75rem; text-align: right; white-space: nowrap; border-bottom: 1px solid var(--line); }
+th:first-child, td:first-child { text-align: left; }
+thead th { font: 600 0.78rem/1.3 var(--f-body); color: var(--muted); letter-spacing: 0.02em; }
+thead tr.group th { font: 500 0.72rem/1 var(--f-mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--ink); text-align: center; border-bottom: 1px solid var(--line); }
+tbody tr:last-child td { border-bottom: 0; }
+td.avg, th.avg { font-weight: 600; }
+.sep { border-left: 1px solid var(--line); }
+tr.ours td { background: var(--hl); font-weight: 600; }
+tr.ours td:first-child { color: var(--accent); }
+tr.base td { border-top: 2px solid var(--line); }
+td small { color: var(--muted); font-weight: 400; }
+.results { display: grid; gap: 2.2rem; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.note { font-size: 0.9rem; color: var(--muted); margin-top: 0.75rem; max-width: 80ch; }
+
+/* BibTeX */
+.bib { position: relative; }
+.bib pre { margin: 0; background: var(--code-bg); border: 1px solid var(--line); border-radius: 6px; padding: 1.1rem 1.2rem; overflow-x: auto; font: 400 0.85rem/1.6 var(--f-mono); color: var(--ink); }
+.copy { position: absolute; top: 0.6rem; right: 0.6rem; font: 500 0.8rem/1 var(--f-body); background: var(--surface); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 0.45rem 0.8rem; cursor: pointer; }
+.copy:hover { border-color: var(--accent); color: var(--accent); }
+footer { border-top: 1px solid var(--line); padding-block: 2rem 3rem; font-size: 0.85rem; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .frames { gap: 16px; padding-inline: 8px; }
+  .frame:not(:last-child)::after { right: -12px; width: 6px; height: 6px; }
+  .frame { flex-direction: column; gap: 0.3rem; }
+  .vgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0.4rem 0.5rem; }
+  .vgrid > span:first-child { display: none; }
+  .vgrid .rowh { grid-column: 1 / -1; text-align: left; padding-top: 0.4rem; }
+  .vgrid .rowh br { display: none; }
+  .vgrid .colh small { display: none; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.8rem; }
+  .step::after { display: none; }
+  .stats, .train, .pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .btn, .spot, .step { transition: none; }
+  .walk.playing .step[aria-current="step"] .bar span { animation: none; width: 100%; }
+}
+</style>
+
+<header class="wrap hero">
+  <span class="venue">CoRL 2026 · Austin, TX</span>
+  <h1>Back to the Familiar Future<span class="tag">Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection</span></h1>
+  <div class="authors">
+    <span>Suyeon Shin<sup>1</sup></span><span>Juwon Kim<sup>2</sup></span><span>Hyeonbin Park<sup>3</sup></span><span>Hyunseo Kim<sup>1</sup></span><span>Hyundo Lee<sup>1</sup></span><span>Hyung-Sin Kim<sup>1,†</sup></span><span>Byoung-Tak Zhang<sup>1,4,†</sup></span>
+  </div>
+  <div class="affil">
+    <span><sup>1</sup>Seoul National University</span><span><sup>2</sup>Yonsei University</span><span><sup>3</sup>Soongsil University</span><span><sup>4</sup>Tommoro Robotics</span><span><sup>†</sup>Corresponding authors</span>
+  </div>
+  <nav class="links" aria-label="Paper links">
+    <a class="btn" href="https://arxiv.org/pdf/2606.09258"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l5 5v15H6zM14 3.5V8h4.5zM8 12h8v1.5H8zm0 3.5h8V17H8z"/></svg>Paper</a>
+    <a class="btn" href="https://arxiv.org/abs/2606.09258"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zm2 2v12h12V6zm2 2h8v1.5H8zm0 3h8v1.5H8zm0 3h5v1.5H8z"/></svg>arXiv</a>
+    <a class="btn" href="https://github.com/syshin-snu/b2ff"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.4 1.1 3 .8.1-.6.3-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5 0-1.1.4-2 1-2.7-.1-.3-.4-1.3.1-2.7 0 0 .8-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.7-1 2.7-1 .6 1.4.2 2.4.1 2.7.7.7 1 1.6 1 2.7 0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2"/></svg>Code</a>
+  </nav>
+
+  <div class="strip" role="list" aria-label="The four stages of B2FF">
+    <div class="frames">
+      <div class="frame" role="listitem" style="--c: var(--imagine); --ci: var(--imagine-ink)"><span class="n">1</span><b>Imagine</b></div>
+      <div class="frame" role="listitem" style="--c: var(--fail); --ci: var(--fail-ink)"><span class="n">2</span><b>Fail</b></div>
+      <div class="frame" role="listitem" style="--c: var(--select); --ci: var(--select-ink)"><span class="n">3</span><b>Select</b></div>
+      <div class="frame" role="listitem" style="--c: var(--recover); --ci: var(--recover-ink)"><span class="n">4</span><b>Recover</b></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="wrap" aria-labelledby="overview">
+    <figure>
+      <img src="static/images/fig1_overview.png" alt="Overview: a naive recovery re-plans from the failed, unfamiliar state and degrades; B2FF picks a pre-imagined milestone from the familiar future bank and uses it as the fixed recovery condition." width="1588" height="535">
+      <figcaption id="overview"><b>Overview.</b> Instead of re-predicting a future from an off-trajectory observation, B2FF selects a pre-imagined milestone from the familiar future bank and uses it as the fixed visual anchor for action-only denoising.</figcaption>
+    </figure>
+    <div class="stats">
+      <div class="stat"><span class="v"><span class="from">56.3 →</span> 74.0%</span><span class="k">Average success on failure-injected LIBERO, UD-VLA vs. B2FF</span></div>
+      <div class="stat"><span class="v"><span class="from">91.3 →</span> 93.7%</span><span class="k">Standard LIBERO, no injected failures</span></div>
+      <div class="stat"><span class="v">61.1%</span><span class="k">Real-robot recovery over 90 UR5 trials, above the base policy and fixed-milestone rules</span></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="demo-h">
+    <div class="sec-head"><span class="eyebrow">Real-world demos · UR5</span><h2 id="demo-h">Same failure, two ways to recover</h2></div>
+    <div class="demo" id="demo">
+      <div class="tabs" role="tablist" aria-label="Task">
+        <button class="tab" role="tab" type="button" id="tab-stack" data-task="stack" aria-selected="true">Stack</button>
+        <button class="tab" role="tab" type="button" id="tab-pick" data-task="pick" aria-selected="false">Pick and place</button>
+        <button class="tab" role="tab" type="button" id="tab-drawer" data-task="drawer" aria-selected="false">Drawer</button>
+      </div>
+      <p class="instr" id="demo-instr">Pick up the pink bowl and stack it on the blue bowl.</p>
+      <div class="vgrid" role="tabpanel" aria-labelledby="tab-stack" id="demo-panel">
+        <span></span>
+        <span class="colh rp">Re-predict<small>re-plans from the failed state</small></span>
+        <span class="colh ours">B2FF<small>clamps a familiar milestone</small></span>
+        <span class="rowh">Object<br>shift</span>
+        <div class="vbox rp"><video data-cell="object_predict" muted playsinline preload="auto" aria-label="Re-predict, object shift"></video></div>
+        <div class="vbox ours"><video data-cell="object_b2ff" muted playsinline preload="auto" aria-label="B2FF, object shift"></video></div>
+        <span class="rowh">Gripper<br>shift</span>
+        <div class="vbox rp"><video data-cell="gripper_predict" muted playsinline preload="auto" aria-label="Re-predict, gripper shift"></video></div>
+        <div class="vbox ours"><video data-cell="gripper_b2ff" muted playsinline preload="auto" aria-label="B2FF, gripper shift"></video></div>
+      </div>
+      <div class="demo-ctl">
+        <p>Each pair shares the same injected failure; the shifted object or gripper is tinted when it happens. All four clips play in sync.</p>
+        <button type="button" id="demo-toggle">Pause</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="abstract-h">
+    <div class="sec-head"><span class="eyebrow">Abstract</span><h2 id="abstract-h">Recover toward a future the policy already knows</h2></div>
+    <div class="prose">
+      <p>Vision-language-action (VLA) policies can deviate from nominal trajectories during manipulation, even when tasks remain physically feasible. Recovering from these deviations is challenging, as they push the policy into unfamiliar state spaces where direct re-planning frequently destabilizes action sequences. We propose Back to the Familiar Future (B2FF), a recovery framework for foresight-driven VLAs that leverages future visual conditioning as a recovery interface. Before execution, the VLA generates a milestone bank of familiar future states conditioned on the clean initial observation. At recovery time, a recoverability-aware selector selects a recovery milestone from this bank and enforces it as a fixed visual goal. This enables the VLA to robustly map off-trajectory observations back to a familiar future. On failure-injected LIBERO, under controlled recovery timing aligned with the injected failure, B2FF increases the average success rate of a baseline VLA from 56.3% to 74.0%, demonstrating that pre-imagined milestones can guide recovery without fine-tuning the low-level action generator.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="method-h">
+    <div class="sec-head"><span class="eyebrow">Method</span><h2 id="method-h">Pick the goal, keep the policy frozen</h2></div>
+    <div class="walk" id="walk">
+      <figure>
+        <div class="stage-fig">
+          <div class="stage-canvas">
+            <img src="static/images/fig2_pipeline.png" alt="B2FF pipeline in four stages: Imagine, Fail, Select, Recover, plus offline training of the milestone selector in three stages." width="1671" height="730" loading="lazy">
+            <div class="spot" id="spot" aria-hidden="true" data-off></div>
+          </div>
+        </div>
+        <figcaption><b>Pipeline.</b> Before execution the frozen VLA builds a familiar future bank. At recovery time B2FF forms local candidates, selects a recoverable milestone, and uses it as the fixed future-image anchor. The selector is trained offline from counterfactual recovery labels.</figcaption>
+      </figure>
+      <div class="steps" role="list">
+        <button class="step" type="button" role="listitem" data-i="0" style="--c: var(--imagine); --ci: var(--imagine-ink)"><h3><i>Step 1</i>Imagine</h3><p>From the clean first frame the VLA recursively predicts future images, <span class="math">ṽ<sub>m</sub> ~ π<sub>θ</sub>(v | I, ṽ<sub>m−1</sub>)</span>, executing no actions. These 12 milestones form the familiar future bank.</p><div class="bar"><span></span></div></button>
+        <button class="step" type="button" role="listitem" data-i="1" style="--c: var(--fail); --ci: var(--fail-ink)"><h3><i>Step 2</i>Fail</h3><p>A perturbation pushes the robot off the nominal path. Recovery starts at chunk <span class="math">f</span>: the injection time in controlled runs, or a proprioceptive trigger online.</p><div class="bar"><span></span></div></button>
+        <button class="step" type="button" role="listitem" data-i="2" style="--c: var(--select); --ci: var(--select-ink)"><h3><i>Step 3</i>Select</h3><p>Candidates <span class="math">ṽ<sub>f+δ</sub></span>, δ ∈ {−1, 0, +1, +2, +4}, cover rollback, retry and skip-ahead. The selector reads the failure frame, the last four frames and every candidate, then keeps the most recoverable one.</p><div class="bar"><span></span></div></button>
+        <button class="step" type="button" role="listitem" data-i="3" style="--c: var(--recover); --ci: var(--recover-ink)"><h3><i>Step 4</i>Recover</h3><p>The chosen <span class="math">v*</span> is clamped as the future-image tokens and the VLA denoises only actions, <span class="math">π<sub>θ</sub>(a | I, o<sub>t</sub>; v<sub>t</sub> ← v*)</span>. No VLA weight changes.</p><div class="bar"><span></span></div></button>
+      </div>
+      <div class="walk-ctl"><button type="button" id="walk-toggle">Pause</button></div>
+    </div>
+    <div class="train" aria-label="Selector training stages">
+      <div><span class="eyebrow">Selector stage 1</span><h3>Proxy temporal initialization</h3><p>Step and pair projectors learn task progress from successful demos with a time-contrastive loss and a 5-way temporal-gap classifier.</p></div>
+      <div><span class="eyebrow">Selector stage 2</span><h3>Supervised warm start</h3><p>400 injected failures, each candidate rolled out for five chunks, give success labels for a BCE and a grouped ranking loss.</p></div>
+      <div><span class="eyebrow">Selector stage 3</span><h3>Actor-critic fine-tuning</h3><p>Two Huber critics regress recorded success; a lower-entropy actor with positive BC shifts scores toward recoverable milestones.</p></div>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="results-h">
+    <div class="sec-head"><span class="eyebrow">Results</span><h2 id="results-h">Simulation: LIBERO with and without injected failures</h2></div>
+    <div class="results">
+      <div>
+        <div class="tbl">
+          <table>
+            <caption class="eyebrow" style="text-align:left; padding: 0.8rem 0.75rem 0;">Task success rate (%)</caption>
+            <thead>
+              <tr class="group"><th></th><th colspan="5">Failure-injected LIBERO</th><th colspan="5" class="sep">Standard LIBERO</th></tr>
+              <tr><th>Method</th><th class="avg">Avg.</th><th>Object</th><th>Spatial</th><th>Goal</th><th>Long</th><th class="avg sep">Avg.</th><th>Object</th><th>Spatial</th><th>Goal</th><th>Long</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>DP</td><td class="avg">26.9</td><td>37.5</td><td>24.2</td><td>42.5</td><td>3.3</td><td class="avg sep">73.3</td><td>87.2</td><td>72.8</td><td>83.8</td><td>49.2</td></tr>
+              <tr><td>DCDP</td><td class="avg">28.1</td><td>37.5</td><td>20.8</td><td>47.5</td><td>6.7</td><td class="avg sep">74.7</td><td>85.2</td><td>73.4</td><td>85.0</td><td>55.0</td></tr>
+              <tr><td>MolmoAct</td><td class="avg">48.3</td><td>43.3</td><td>38.3</td><td>60.8</td><td>50.8</td><td class="avg sep">86.8</td><td>95.4</td><td>87.0</td><td>87.6</td><td>77.2</td></tr>
+              <tr><td>SPR-VLA</td><td class="avg">50.6</td><td>44.2</td><td>50.8</td><td>56.7</td><td>50.8</td><td class="avg sep">91.8</td><td>95.4</td><td>93.2</td><td>93.2</td><td>85.4</td></tr>
+              <tr class="base"><td>UD-VLA</td><td class="avg">56.3</td><td>52.5</td><td>58.3</td><td>58.3</td><td>55.8</td><td class="avg sep">91.3</td><td>93.2</td><td>94.2</td><td>88.8</td><td>88.8</td></tr>
+              <tr class="ours"><td>B2FF</td><td class="avg">74.0</td><td>69.2</td><td>65.8</td><td>73.3</td><td>87.5</td><td class="avg sep">93.7</td><td>94.8</td><td>95.8</td><td>91.6</td><td>92.6</td></tr>
+              <tr><td>B2FF <small>(online trigger)</small></td><td class="avg">64.4</td><td>61.7</td><td>60.0</td><td>72.5</td><td>63.3</td><td class="avg sep">92.0</td><td>93.4</td><td>95.0</td><td>89.0</td><td>90.4</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note">Failure-injected evaluation uses 120 episodes per suite, balanced across gripper shift, object shift and object laydown. B2FF builds on UD-VLA; the online-trigger variant estimates recovery timing from proprioceptive history instead of the known injection time.</p>
+      </div>
+
+      <figure>
+        <img src="static/images/fig3_analysis.png" alt="Bar chart of success by failure type for UD-VLA, fail-state re-plan, best fixed milestone, visual nearest and B2FF, with the candidate oracle as a dashed line; and a line chart of success by selector-score quintile rising from 21 to 74 percent." width="1650" height="476" loading="lazy">
+        <figcaption><b>Selection rules on failure-injected LIBERO.</b> (a) B2FF beats re-planning from the failed state by 12.3 points on average; dashed lines mark the best candidate in the bank. (b) Candidates grouped by selector-score quintile: higher scores mean higher recovery success.</figcaption>
+      </figure>
+
+      <div class="pair">
+        <div class="tbl">
+          <table>
+            <caption class="eyebrow" style="text-align:left; padding: 0.8rem 0.75rem 0;">Selector training, LIBERO-Object</caption>
+            <thead><tr><th>Variant</th><th>Grip.</th><th>Obj.</th><th>Lay.</th><th class="avg">All</th></tr></thead>
+            <tbody>
+              <tr><td>Scratch sup.</td><td>62.5</td><td>67.5</td><td>60.0</td><td class="avg">63.3</td></tr>
+              <tr><td>Proxy sup.</td><td>67.5</td><td>67.5</td><td>60.0</td><td class="avg">65.0</td></tr>
+              <tr><td>Weak RL</td><td>67.5</td><td>70.0</td><td>60.0</td><td class="avg">65.8</td></tr>
+              <tr><td>RL + Pos. BC</td><td>67.5</td><td>70.0</td><td>60.0</td><td class="avg">65.8</td></tr>
+              <tr class="ours"><td>B2FF</td><td>67.5</td><td>72.5</td><td>67.5</td><td class="avg">69.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tbl">
+          <table>
+            <caption class="eyebrow" style="text-align:left; padding: 0.8rem 0.75rem 0;">Selector input, LIBERO-Object</caption>
+            <thead><tr><th>Variant</th><th>Grip.</th><th>Obj.</th><th>Lay.</th><th class="avg">All</th></tr></thead>
+            <tbody>
+              <tr><td>Obs. only</td><td>50.0</td><td>55.0</td><td>47.5</td><td class="avg">50.8</td></tr>
+              <tr><td>+ Candidates</td><td>60.0</td><td>65.0</td><td>60.0</td><td class="avg">61.7</td></tr>
+              <tr><td>+ 1 history</td><td>62.5</td><td>70.0</td><td>60.0</td><td class="avg">64.2</td></tr>
+              <tr><td>+ 3 history</td><td>70.0</td><td>70.0</td><td>60.0</td><td class="avg">66.7</td></tr>
+              <tr class="ours"><td>B2FF <small>(4 history)</small></td><td>67.5</td><td>72.5</td><td>67.5</td><td class="avg">69.2</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="note">Proxy initialization, then Huber critics with a lower-entropy actor and positive BC, gives the best selector. Seeing the candidates and recent history matters most.</p>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="real-h">
+    <div class="sec-head"><span class="eyebrow">Real robot</span><h2 id="real-h">UR5: stacking, pick-and-place, drawer closing</h2></div>
+    <div class="results">
+      <div class="prose"><p>The real-world VLA is trained on 600 demonstrations and then frozen. The selector starts from the LIBERO checkpoint and is tuned on 35 real recovery groups only. Across 90 trials with injected gripper and target-object shifts, B2FF reaches 61.1% success, ahead of the base policy and every fixed-milestone rule.</p></div>
+      <figure>
+        <img src="static/images/fig4_realworld.png" alt="Real-world success rate per task for gripper shift and object shift, comparing UD-VLA, fixed previous, fixed current, fixed next and B2FF, with the oracle as a dashed line." width="1655" height="320" loading="lazy">
+        <figcaption><b>Real-world recovery by task and failure type.</b> Dashed lines mark the candidate oracle.</figcaption>
+      </figure>
+      <figure>
+        <img src="static/images/fig6_qualitative.png" alt="Two recovery sequences. Left: in simulation after an object shift, B2FF follows a selected milestone and places the object, while UD-VLA fails. Right: on the real robot after a gripper shift, B2FF recovers and UD-VLA does not." width="1406" height="430" loading="lazy">
+        <figcaption><b>Qualitative recovery.</b> Left: simulated object shift. Right: real-world gripper shift. Top rows show B2FF clamping the highlighted milestone from the bank; bottom rows show UD-VLA re-predicting from the failed state.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="wrap" aria-labelledby="bib-h">
+    <div class="sec-head"><span class="eyebrow">Citation</span><h2 id="bib-h">BibTeX</h2></div>
+    <div class="bib">
+      <pre id="bibtex">@inproceedings{shin2026back,
+  title     = {Back to the Familiar Future: Failure Recovery for VLA Policies via Pre-Imagined Milestone Selection},
+  author    = {Shin, Suyeon and Kim, Juwon and Park, Hyeonbin and Kim, Hyunseo and Lee, Hyundo and Kim, Hyung-Sin and Zhang, Byoung-Tak},
+  booktitle = {Conference on Robot Learning (CoRL)},
+  year      = {2026},
+  eprint    = {2606.09258},
+  archivePrefix = {arXiv},
+  url       = {https://arxiv.org/abs/2606.09258}
+}</pre>
+      <button class="copy" id="copy-bib" type="button">Copy</button>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  <p>B2FF builds on <a href="https://github.com/OpenHelix-Team/UD-VLA">UD-VLA</a> and is evaluated on <a href="https://github.com/Lifelong-Robot-Learning/LIBERO">LIBERO</a>.</p>
+</footer>
+
+<script>
+(function () {
+  // Regions of fig2_pipeline.png (fractions of width/height), measured from the stage header line
+  // (x boundaries) and the bottom edge of each stage's boxes (y).
+  var R = [
+    { x: 0.004, y: 0.004, w: 0.276, h: 0.992, c: '--imagine' },
+    { x: 0.279, y: 0.004, w: 0.224, h: 0.508, c: '--fail' },
+    { x: 0.502, y: 0.004, w: 0.225, h: 0.508, c: '--select' },
+    { x: 0.725, y: 0.004, w: 0.271, h: 0.508, c: '--recover' }
+  ];
+  var DUR = 4500;
+  var walk = document.getElementById('walk'), spot = document.getElementById('spot');
+  var steps = Array.prototype.slice.call(walk.querySelectorAll('.step'));
+  var toggle = document.getElementById('walk-toggle');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var cur = 0, timer = null, wanted = !reduce, visible = false, held = false;
+  walk.style.setProperty('--dur', DUR + 'ms');
+
+  function show(i) {
+    cur = i;
+    var r = R[i];
+    spot.removeAttribute('data-off');
+    spot.style.left = (r.x * 100) + '%'; spot.style.top = (r.y * 100) + '%';
+    spot.style.width = (r.w * 100) + '%'; spot.style.height = (r.h * 100) + '%';
+    spot.style.setProperty('--c', 'var(' + r.c + ')');
+    steps.forEach(function (s, k) {
+      if (k === i) {
+        s.setAttribute('aria-current', 'step');
+        var bar = s.querySelector('.bar span'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = '';
+      } else { s.removeAttribute('aria-current'); }
+    });
+  }
+  function running() { return wanted && visible && !held; }
+  function sync() {
+    clearInterval(timer); timer = null;
+    walk.classList.toggle('playing', running());
+    if (running()) timer = setInterval(function () { show((cur + 1) % R.length); }, DUR);
+    toggle.textContent = wanted ? 'Pause' : 'Play';
+  }
+  steps.forEach(function (s, k) { s.addEventListener('click', function () { show(k); sync(); }); });
+  toggle.addEventListener('click', function () { wanted = !wanted; if (wanted) show(cur); sync(); });
+  walk.addEventListener('mouseenter', function () { held = true; sync(); });
+  walk.addEventListener('mouseleave', function () { held = false; if (wanted) show(cur); sync(); });
+  walk.addEventListener('focusin', function () { held = true; sync(); });
+  walk.addEventListener('focusout', function (e) { if (!walk.contains(e.relatedTarget)) { held = false; sync(); } });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) {
+      var was = visible; visible = es[0].isIntersecting;
+      if (visible && !was && wanted) show(0);
+      sync();
+    }, { threshold: 0.35 }).observe(walk);
+  } else { visible = true; }
+  show(0); sync();
+})();
+
+(function () {
+  var TASKS = {
+    stack: 'Pick up the pink bowl and stack it on the blue bowl.',
+    pick: 'Pick up the ketchup and place it on the blue box.',
+    drawer: 'Place the red toy car inside the top of the drawer and close it.'
+  };
+  var root = document.getElementById('demo');
+  var vids = Array.prototype.slice.call(root.querySelectorAll('video'));
+  var tabs = Array.prototype.slice.call(root.querySelectorAll('.tab'));
+  var instr = document.getElementById('demo-instr'), panel = document.getElementById('demo-panel');
+  var toggle = document.getElementById('demo-toggle');
+  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var wanted = !reduce, visible = false, master = vids[0];
+
+  function playAll() { vids.forEach(function (v) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }); }
+  function pauseAll() { vids.forEach(function (v) { v.pause(); }); }
+  function sync() { if (wanted && visible) playAll(); else pauseAll(); toggle.textContent = wanted ? 'Pause' : 'Play'; }
+  function load(task) {
+    tabs.forEach(function (t) {
+      var on = t.getAttribute('data-task') === task;
+      t.setAttribute('aria-selected', on ? 'true' : 'false'); t.tabIndex = on ? 0 : -1;
+      if (on) panel.setAttribute('aria-labelledby', t.id);
+    });
+    instr.textContent = TASKS[task];
+    vids.forEach(function (v) {
+      var base = 'static/videos/' + task + '_' + v.getAttribute('data-cell');
+      v.poster = base + '.jpg'; v.src = base + '.mp4'; v.currentTime = 0;
+    });
+    sync();
+  }
+  // keep the four clips aligned to the first one, and restart them together
+  master.addEventListener('timeupdate', function () {
+    vids.forEach(function (v) { if (v !== master && !v.paused && Math.abs(v.currentTime - master.currentTime) > 0.2) v.currentTime = master.currentTime; });
+  });
+  master.addEventListener('ended', function () { vids.forEach(function (v) { v.currentTime = 0; }); if (wanted && visible) playAll(); });
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { load(t.getAttribute('data-task')); });
+    t.addEventListener('keydown', function (e) {
+      var d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (d) { var n = tabs[(i + d + tabs.length) % tabs.length]; n.focus(); n.click(); }
+    });
+  });
+  toggle.addEventListener('click', function () { wanted = !wanted; sync(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (es) { visible = es[0].isIntersecting; sync(); }, { threshold: 0.25 }).observe(root);
+  } else { visible = true; }
+  load('stack');
+})();
+
+document.getElementById('copy-bib').addEventListener('click', function () {
+  var btn = this, text = document.getElementById('bibtex').textContent;
+  function done(msg) { btn.textContent = msg; setTimeout(function () { btn.textContent = 'Copy'; }, 1600); }
+  function fallback() {
+    var r = document.createRange(); r.selectNodeContents(document.getElementById('bibtex'));
+    var s = window.getSelection(); s.removeAllRanges(); s.addRange(r); done('Selected');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { done('Copied'); }, fallback);
+  } else { fallback(); }
+});
+</script>
+</html>
